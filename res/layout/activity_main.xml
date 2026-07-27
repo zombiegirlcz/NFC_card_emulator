@@ -203,6 +203,16 @@
                     android:textSize="14sp"
                     android:fontFamily="monospace" />
 
+                <!-- CUID info -->
+                <TextView
+                    android:id="@+id/cardCuid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="14sp"
+                    android:fontFamily="monospace"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone" />
+
             </LinearLayout>
 
             <!-- Akce s kartou -->
@@ -210,38 +220,61 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="#FFFFFF"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:padding="12dp"
                 android:elevation="1dp"
                 android:layout_marginBottom="8dp"
                 android:gravity="center">
 
-                <Button
-                    android:id="@+id/saveButton"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:layout_marginRight="6dp"
-                    android:background="@drawable/btn_outline"
-                    android:text="@string/btn_save"
-                    android:textColor="#1A73E8"
-                    android:textSize="14sp"
-                    android:onClick="onSaveClick"
-                    android:stateListAnimator="@null" />
+                <!-- První řada: Save + Emulate -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
 
+                    <Button
+                        android:id="@+id/saveButton"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:layout_marginRight="6dp"
+                        android:background="@drawable/btn_outline"
+                        android:text="@string/btn_save"
+                        android:textColor="#1A73E8"
+                        android:textSize="14sp"
+                        android:onClick="onSaveClick"
+                        android:stateListAnimator="@null" />
+
+                    <Button
+                        android:id="@+id/emulateButton"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:layout_marginLeft="6dp"
+                        android:background="@drawable/btn_primary"
+                        android:text="@string/btn_emulate"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:onClick="onEmulateClick"
+                        android:stateListAnimator="@null" />
+
+                </LinearLayout>
+
+                <!-- Druhá řada: Klonovat UID -->
                 <Button
-                    android:id="@+id/emulateButton"
-                    android:layout_width="0dp"
+                    android:id="@+id/cloneButton"
+                    android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:layout_marginLeft="6dp"
-                    android:background="@drawable/btn_primary"
-                    android:text="@string/btn_emulate"
+                    android:background="@drawable/btn_secondary"
+                    android:text="@string/btn_clone_uid"
                     android:textColor="#FFFFFF"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    android:onClick="onEmulateClick"
-                    android:stateListAnimator="@null" />
+                    android:onClick="onCloneClick"
+                    android:stateListAnimator="@null"
+                    android:visibility="gone" />
 
             </LinearLayout>
 

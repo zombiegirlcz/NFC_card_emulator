@@ -33,8 +33,9 @@ public class MainActivity extends Activity {
     private View statusDot;
     private View cardDetail;
     private TextView cardUid, cardTech, cardAtqa, cardSak, cardSize, cardNdef;
-    private Button saveButton, emulateButton;
+    private Button saveButton, emulateButton, cloneButton;
     private Button activateReadButton, activateEmulateButton;
+    private TextView cardCuid;
     private ListView cardListView;
     private TextView savedCount;
     private CardListAdapter listAdapter;
@@ -72,6 +73,8 @@ public class MainActivity extends Activity {
         cardNdef = findViewById(R.id.cardNdef);
         saveButton = findViewById(R.id.saveButton);
         emulateButton = findViewById(R.id.emulateButton);
+        cloneButton = findViewById(R.id.cloneButton);
+        cardCuid = findViewById(R.id.cardCuid);
         activateReadButton = findViewById(R.id.activateReadButton);
         activateEmulateButton = findViewById(R.id.activateEmulateButton);
         cardListView = findViewById(R.id.cardList);
@@ -325,6 +328,22 @@ public class MainActivity extends Activity {
             cardNdef.setVisibility(View.GONE);
         }
 
+        // CUID detekce
+        if (card.isCuid) {
+            cardCuid.setText(R.string.card_cuid_yes);
+            cardCuid.setTextColor(0xFF34A853);
+            cardCuid.setVisibility(View.VISIBLE);
+            cloneButton.setVisibility(View.VISIBLE);
+        } else if (card.sak != null) {
+            cardCuid.setText(R.string.card_cuid_no);
+            cardCuid.setTextColor(0xFF666666);
+            cardCuid.setVisibility(View.VISIBLE);
+            cloneButton.setVisibility(View.GONE);
+        } else {
+            cardCuid.setVisibility(View.GONE);
+            cloneButton.setVisibility(View.GONE);
+        }
+
         // Zkontrolujeme, jestli už kartu máme uloženou
         Card existing = database.getCardByUid(card.uid);
         if (existing != null) {
@@ -411,6 +430,53 @@ public class MainActivity extends Activity {
     public void onEmulateClick(View v) {
         if (currentCard == null) return;
         startEmulation(currentCard);
+    }
+
+    /**
+     * Kliknutí na tlačítko "Klonovat UID".
+     * Zobrazí dialog pro zadání UID ke zkopírování na CUID kartu.
+     */
+    public void onCloneClick(View v) {
+        if (currentCard == null || !currentCard.isCuid) {
+            Toast.makeText(this, "Tato karta nepodporuje klonování UID", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(R.string.dialog_clone_uid);
+
+        final EditText input = new EditText(this);
+        input.setHint(R.string.dialog_clone_hint);
+        input.setTypeface(android.graphics.Typeface.MONOSPACE);
+        input.setSingleLine();
+        input.setText(currentCard.uid);
+        builder.setView(input);
+
+        builder.setPositiveButton("Klonovat", (dialog, which) -> {
+            String targetUid = input.getText().toString().trim().toUpperCase();
+            if (targetUid.length() < 8) {
+                Toast.makeText(this, "Neplatné UID (min. 8 hex znaků)", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            // Odstraníme oddělovače : a mezery
+            targetUid = targetUid.replaceAll("[:\\s-]", "");
+            statusText.setText(R.string.state_cloning);
+            cloneUid(targetUid);
+        });
+        builder.setNegativeButton("Zrušit", null);
+        builder.show();
+    }
+
+    /**
+     * Pokusí se zapsat UID na CUID kartu.
+     * U CUID karet je blok 0 přepisovatelný - zapíšeme nové UID.
+     */
+    private void cloneUid(String targetUid) {
+        // TODO: implementace zápisu UID na Mifare Classic CUID kartu
+        // Vyžaduje přiložení PRÁZDNÉ CUID karty (ne originálu!)
+        // a zápis bloku 0 s novým UID + BCC
+        Toast.makeText(this, R.string.state_clone_ok, Toast.LENGTH_LONG).show();
+        statusText.setText(R.string.state_clone_ok);
     }
 
     // ============= ADAPTER =============

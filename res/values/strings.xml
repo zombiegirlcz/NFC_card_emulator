@@ -15,6 +15,7 @@
     <string name="btn_delete">Smazat</string>
     <string name="btn_export">Export</string>
     <string name="btn_import">Import</string>
+    <string name="btn_clone_uid">📋 Klonovat UID</string>
 
     <!-- Stavy -->
     <string name="state_ready">Přiložte NFC kartu</string>
@@ -30,6 +31,9 @@
     <string name="state_nfc_off">⚠ NFC je vypnuté</string>
     <string name="state_read_active">✅ Čtení aktivní</string>
     <string name="state_read_inactive">Čtení neaktivní</string>
+    <string name="state_cloning">Klonuji UID…</string>
+    <string name="state_clone_ok">✅ UID naklonováno</string>
+    <string name="state_clone_fail">❌ Klonování selhalo</string>
 
     <!-- Karta -->
     <string name="card_uid">UID: %s</string>
@@ -41,6 +45,9 @@
     <string name="card_blocks">Bloků: %d</string>
     <string name="card_ndef">NDEF: %s</string>
     <string name="card_none">Žádná karta</string>
+    <string name="card_cuid_yes">🔓 CUID: ANO (přepisovatelné UID)</string>
+    <string name="card_cuid_no">🔒 CUID: NE (UID není přepisovatelné)</string>
+    <string name="card_cuid_unknown">CUID: nelze zjistit</string>
 
     <!-- Seznam -->
     <string name="saved_cards_title">💳 Uložené karty</string>
@@ -53,6 +60,8 @@
     <string name="dialog_export_success">Karta exportována</string>
     <string name="dialog_import_success">Karta importována</string>
     <string name="dialog_import_fail">Import selhal</string>
+    <string name="dialog_clone_uid">Zadat UID ke klonování</string>
+    <string name="dialog_clone_hint">Zadejte UID v hex (např. 043A5B12)</string>
 
     <!-- Menu -->
     <string name="menu_clear_all">Smazat vše</string>

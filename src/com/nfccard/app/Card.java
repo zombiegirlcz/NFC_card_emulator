@@ -25,6 +25,7 @@ public class Card {
     public int size;            // velikost v bytech
     public String ndefMessage;  // NDEF text (pokud existuje)
     public long createdAt;
+    public boolean isCuid;      // CUID (přepisovatelné UID)
 
     public Card() {}
 
@@ -60,6 +61,32 @@ public class Card {
         MifareUltralight ultralight = MifareUltralight.get(tag);
         if (ultralight != null) {
             this.size = ultralight.getMaxTransceiveLength();
+        }
+
+        // Detekce CUID: pokud je SAK 0x08 a ATQA 0x0004
+        // (Mifare Classic 1K s možností přepisu UID)
+        detectCuid();
+    }
+
+    /**
+     * Detekuje jestli je karta CUID (přepisovatelné UID).
+     * CUID karty mají specifické ATQA a SAK hodnoty.
+     */
+    private void detectCuid() {
+        if (atqa != null && sak != null && sak.length > 0) {
+            // Běžné CUID karty: SAK=0x08 (Mifare 1K), ATQA začíná 0x00
+            // FUID (Fat UID): SAK=0x18, ATQA=0x0002
+            // UFUID: SAK=0x08, ATQA=0x0004
+            int sakVal = sak[0] & 0xFF;
+            int atqaVal = (atqa[0] & 0xFF) | ((atqa.length > 1 ? (atqa[1] & 0xFF) : 0) << 8);
+
+            if (sakVal == 0x08 && (atqaVal == 0x0004 || atqaVal == 0x0002)) {
+                isCuid = true;
+            } else if (sakVal == 0x18 && atqaVal == 0x0002) {
+                isCuid = true; // FUID
+            } else if (sakVal == 0x08 && atqaVal == 0x0044) {
+                isCuid = true; // další CUID varianta
+            }
         }
     }
 
