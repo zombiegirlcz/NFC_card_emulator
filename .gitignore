@@ -1,0 +1,23 @@
+# Build artifacts
+build/
+*.apk
+*.dex
+*.class
+
+# Android SDK
+libs/android.jar
+libs/framework*.jar
+libs/*.jar
+libs/*.apk
+
+# IDE
+.idea/
+*.iml
+.gradle/
+
+# Keystore
+*.jks
+*.keystore
+
+# Gen
+gen/

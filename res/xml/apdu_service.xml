@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/app_name"
+    android:requireDeviceUnlock="false">
+
+    <!-- Mifare Classic (emulace pomocí APDU) -->
+    <aid-group
+        android:description="@string/category_mifare"
+        android:category="other">
+        <!-- NDEF na Mifare Classic -->
+        <aid-filter android:name="D2760000850101" />
+        <!-- Android HCE identifikátor -->
+        <aid-filter android:name="F0010203040506" />
+        <aid-filter android:name="A0000000041010" />
+        <aid-filter android:name="A4101010101010" />
+    </aid-group>
+
+    <!-- Payment AIDy emulace (testovací) -->
+    <aid-group
+        android:description="@string/category_payment"
+        android:category="payment">
+        <aid-filter android:name="325041592E5359532E4444463031" />
+        <aid-filter android:name="A0000000040001" />
+    </aid-group>
+
+</host-apdu-service>

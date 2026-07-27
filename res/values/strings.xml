@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NFC Card</string>
+    <string name="category_mifare">Emulované karty</string>
+    <string name="category_payment">Platby (test)</string>
+
+    <!-- UI -->
+    <string name="btn_read">Číst kartu</string>
+    <string name="btn_activate_read">🔍 Aktivovat čtení</string>
+    <string name="btn_activate_emulate">📡 Aktivovat emulaci</string>
+    <string name="btn_save">💾 Uložit</string>
+    <string name="btn_emulate">▶ Emulovat</string>
+    <string name="btn_emulate_short">▶</string>
+    <string name="btn_stop_emulation">⏹ Zastavit</string>
+    <string name="btn_delete">Smazat</string>
+    <string name="btn_export">Export</string>
+    <string name="btn_import">Import</string>
+
+    <!-- Stavy -->
+    <string name="state_ready">Přiložte NFC kartu</string>
+    <string name="state_reading">Čtení karty…</string>
+    <string name="state_listening">📡 Poslouchám… přiložte kartu</string>
+    <string name="state_card_detected">✅ Karta detekována</string>
+    <string name="state_saved">Karta uložena</string>
+    <string name="state_emulating">▶ Emuluji kartu: %s</string>
+    <string name="state_emulation_stopped">Emulace zastavena</string>
+    <string name="state_emulation_idle">Emulace neaktivní</string>
+    <string name="state_error">Chyba: %s</string>
+    <string name="state_no_nfc">❌ Toto zařízení nemá NFC</string>
+    <string name="state_nfc_off">⚠ NFC je vypnuté</string>
+    <string name="state_read_active">✅ Čtení aktivní</string>
+    <string name="state_read_inactive">Čtení neaktivní</string>
+
+    <!-- Karta -->
+    <string name="card_uid">UID: %s</string>
+    <string name="card_tech">Technologie: %s</string>
+    <string name="card_atqa">ATQA: %s</string>
+    <string name="card_sak">SAK: %s</string>
+    <string name="card_size">Velikost: %d bytů</string>
+    <string name="card_sectors">Sektorů: %d</string>
+    <string name="card_blocks">Bloků: %d</string>
+    <string name="card_ndef">NDEF: %s</string>
+    <string name="card_none">Žádná karta</string>
+
+    <!-- Seznam -->
+    <string name="saved_cards_title">💳 Uložené karty</string>
+    <string name="no_saved_cards">Zatím žádné uložené karty</string>
+
+    <!-- Dialogy -->
+    <string name="dialog_card_name">Název karty</string>
+    <string name="dialog_confirm_delete">Opravdu smazat kartu \"%s\"?</string>
+    <string name="dialog_confirm_emulate">Spustit emulaci karty \"%s\"?</string>
+    <string name="dialog_export_success">Karta exportována</string>
+    <string name="dialog_import_success">Karta importována</string>
+    <string name="dialog_import_fail">Import selhal</string>
+
+    <!-- Menu -->
+    <string name="menu_clear_all">Smazat vše</string>
+    <string name="menu_about">O aplikaci</string>
+</resources>
