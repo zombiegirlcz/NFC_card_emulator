@@ -6,13 +6,12 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.nfc.NfcAdapter;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.DisplayCutout;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.*;
 import java.util.List;
@@ -44,6 +43,7 @@ public class MainActivity extends Activity {
     // Stavy
     private boolean readingActive = false;
     private boolean emulatingActive = false;
+    private boolean lockScreenActive = false;
 
     // Broadcast pro změnu emulace
     public static final String ACTION_CARD_CHANGED = "com.nfccard.app.CARD_CHANGED";
@@ -79,6 +79,12 @@ public class MainActivity extends Activity {
         activateEmulateButton = findViewById(R.id.activateEmulateButton);
         cardListView = findViewById(R.id.cardList);
         savedCount = findViewById(R.id.savedCount);
+
+        // Kontrola aktivního režimu zamčené obrazovky
+        lockScreenActive = LockScreenReaderService.isActive(this);
+        if (lockScreenActive) {
+            setupLockScreenMode();
+        }
 
         // Inicializace stavu
         updateNfcState();
@@ -164,6 +170,63 @@ public class MainActivity extends Activity {
 
     // ============= STAVOVÉ METODY =============
 
+    /**
+     * Nastaví aktivitu pro zobrazení na zamčené obrazovce.
+     * API 27+: setShowWhenLocked + setTurnScreenOn
+     */
+    private void setupLockScreenMode() {
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        }
+        // API 28+: povolit nad zámkem
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams params = getWindow().getAttributes();
+            params.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(params);
+        }
+    }
+
+    /**
+     * Přepíná režim čtení na zamčené obrazovce.
+     */
+    private void toggleLockScreenMode() {
+        lockScreenActive = !lockScreenActive;
+
+        if (lockScreenActive) {
+            // Nastavit flags pro zobrazení na zamčené
+            setupLockScreenMode();
+            // Spustit foreground službu
+            LockScreenReaderService.start(this);
+            statusText.setText("🔒 Režim zamčené: aktivní");
+            Toast.makeText(this, "Čtení na zamčené obrazovce zapnuto", Toast.LENGTH_LONG).show();
+        } else {
+            // Zastavit foreground službu
+            LockScreenReaderService.stop(this);
+            statusText.setText(R.string.state_read_inactive);
+            Toast.makeText(this, "Čtení na zamčené obrazovce vypnuto", Toast.LENGTH_SHORT).show();
+        }
+
+        updateLockScreenButton();
+    }
+
+    private void updateLockScreenButton() {
+        // Pokud máme tlačítko v layoutu, aktualizujeme ho
+        Button lockBtn = findViewById(R.id.lockScreenButton);
+        if (lockBtn != null) {
+            if (lockScreenActive) {
+                lockBtn.setText("🔓 Vypnout režim zamčené");
+                lockBtn.setBackground(getResources().getDrawable(R.drawable.btn_outline));
+                lockBtn.setTextColor(0xFFFF5252);
+            } else {
+                lockBtn.setText("🔒 Čtení na zamčené");
+                lockBtn.setBackground(getResources().getDrawable(R.drawable.btn_outline));
+                lockBtn.setTextColor(0xFF1A73E8);
+            }
+        }
+    }
+
     private void updateNfcState() {
         if (!nfcReader.isNfcAvailable()) {
             nfcStateText.setText("❌ Žádné NFC");
@@ -230,6 +293,17 @@ public class MainActivity extends Activity {
     }
 
     /**
+     * Kliknutí na tlačítko "Čtení na zamčené obrazovce".
+     */
+    public void onLockScreenClick(View v) {
+        if (!nfcReader.isNfcAvailable() || !nfcReader.isNfcEnabled()) {
+            Toast.makeText(this, "NFC není dostupné", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        toggleLockScreenMode();
+    }
+
+    /**
      * Aktivace/deaktivace emulace karty.
      */
     public void onActivateEmulateClick(View v) {
@@ -288,6 +362,42 @@ public class MainActivity extends Activity {
         currentCard = card;
         displayCard(card);
         statusText.setText(R.string.state_card_detected);
+
+        // Auto-uložit při aktivním režimu zamčené obrazovky
+        if (lockScreenActive) {
+            autoSaveCard(card);
+        }
+    }
+
+    /**
+     * Auto-uložení karty (pro režim zamčené obrazovky).
+     */
+    private void autoSaveCard(Card card) {
+        // Zkontrolovat jestli už není uložená
+        Card existing = database.getCardByUid(card.uid);
+        if (existing != null) {
+            Toast.makeText(this, "🔁 Karta již uložena: " + existing.name, Toast.LENGTH_SHORT).show();
+            // Aktivovat emulaci - při opakovaném přiložení na zamčené
+            CardEmulatorService.setCard(existing);
+            sendBroadcast(new Intent(ACTION_CARD_CHANGED));
+            return;
+        }
+
+        // Pojmenovat a uložit
+        String defaultName = "Karta " + card.uid.substring(0, Math.min(8, card.uid.length()));
+        card.name = defaultName;
+        database.saveCard(card);
+        loadSavedCards();
+
+        Toast.makeText(this, "✅ Karta auto-uložena: " + defaultName, Toast.LENGTH_LONG).show();
+
+        // Po auto-uložení rovnou spustit emulaci
+        CardEmulatorService.setCard(card);
+        sendBroadcast(new Intent(ACTION_CARD_CHANGED));
+        statusText.setText(getString(R.string.state_emulating, card.name));
+        statusDot.setBackground(getResources().getDrawable(R.drawable.ic_status_emulating));
+        emulatingActive = true;
+        updateEmulateButtonState();
     }
 
     /**

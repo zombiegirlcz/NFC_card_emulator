@@ -99,6 +99,21 @@
 
     </LinearLayout>
 
+    <!-- TLAČÍTKO REŽIM ZAMČENÉ OBRAZOVKY -->
+    <Button
+        android:id="@+id/lockScreenButton"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginLeft="12dp"
+        android:layout_marginRight="12dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/btn_outline"
+        android:text="🔒 Čtení na zamčené"
+        android:textColor="#1A73E8"
+        android:textSize="13sp"
+        android:onClick="onLockScreenClick"
+        android:stateListAnimator="@null" />
+
     <!-- DETAIL KARTY -->
     <ScrollView
         android:layout_width="match_parent"

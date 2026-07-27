@@ -16,6 +16,8 @@
     <string name="btn_export">Export</string>
     <string name="btn_import">Import</string>
     <string name="btn_clone_uid">📋 Klonovat UID</string>
+    <string name="btn_lock_screen">🔒 Čtení na zamčené</string>
+    <string name="btn_lock_screen_off">🔓 Vypnout režim zamčené</string>
 
     <!-- Stavy -->
     <string name="state_ready">Přiložte NFC kartu</string>
